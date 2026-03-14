@@ -1,0 +1,36 @@
+# 发布门禁：只有推了 tag 且 CI 通过（install + build）才执行 publish
+# 流程：本地跑 pnpm run release -> 提交 + 打 tag -> git push && git push --tags
+#      推 tag 后触发本 workflow，先 build，过了才 publish（门禁在这里）
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: 构建（门禁：没过就不发布）
+        run: pnpm run build
+
+      - name: 发布到 npm
+        run: pnpm -r publish --access public --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
