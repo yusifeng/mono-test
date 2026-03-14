@@ -12,7 +12,7 @@ const packagesDir = join(root, 'packages')
 const run = (cmd, opts = {}) => execSync(cmd, { stdio: 'inherit', cwd: root, ...opts })
 
 function getCurrentVersion() {
-  const pkgPath = join(packagesDir, 'utils', 'package.json')
+  const pkgPath = join(root, 'package.json')
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8'))
   return pkg.version
 }

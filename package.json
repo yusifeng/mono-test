@@ -1,6 +1,7 @@
 {
   "name": "my-monorepo-test-1",
   "private": true,
+  "version": "1.0.2",
   "type": "module",
   "workspaces": ["packages/*"],
   "scripts": {
