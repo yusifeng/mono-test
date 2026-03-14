@@ -60,9 +60,11 @@ function incVersion(current, type) {
 const semverRe = /^\d+\.\d+\.\d+(-[\w.]+)?$/
 
 async function main() {
-  let targetVersion = process.argv[2]
-  const skipGit = process.argv.includes('--no-git')
-  const doPublish = process.argv.includes('--publish')
+  const args = process.argv.slice(2)
+  const skipGit = args.includes('--no-git')
+  const doPublish = args.includes('--publish')
+  const positionals = args.filter((a) => !a.startsWith('--'))
+  let targetVersion = positionals[0]
 
   if (!targetVersion) {
     const current = getCurrentVersion()
