@@ -14,5 +14,8 @@ export const utils = {
   },
   incVersion: (current: string, type: 'patch' | 'minor' | 'major') => {
     return '1.0.0'
+  },
+  help: () => {
+    return '1.0.0'
   }
 }
