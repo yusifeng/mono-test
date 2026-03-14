@@ -1,0 +1,10 @@
+{
+  "name": "@my-monorepo-test-1/utils",
+  "version": "1.0.0",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  }
+}
