@@ -33,6 +33,38 @@ export function fuzzyMatchTarget(inputList, allTargets) {
   return [...new Set(matched)]
 }
 
+/** 返回所有可构建包按依赖关系的拓扑序（被依赖的在前），保证先 build utils 再 shared 再 todo */
+export function getBuildOrder() {
+  const allTargets = getBuildTargets()
+  if (!allTargets.length) return []
+  const depGraph = {}
+  const pkgNames = new Set(allTargets)
+  for (const name of allTargets) {
+    const pkgPath = path.join(packagesDir, name, 'package.json')
+    if (!fs.existsSync(pkgPath)) {
+      depGraph[name] = []
+      continue
+    }
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'))
+    const deps = { ...pkg.dependencies, ...pkg.devDependencies }
+    depGraph[name] = (deps && typeof deps === 'object')
+      ? Object.keys(deps).filter((d) => d.startsWith('@my-monorepo-test-1/')).map((d) => d.replace(/^@my-monorepo-test-1\//, ''))
+      : []
+  }
+  const order = []
+  const visited = new Set()
+  function visit(n) {
+    if (visited.has(n)) return
+    visited.add(n)
+    for (const d of depGraph[n] || []) {
+      if (pkgNames.has(d)) visit(d)
+    }
+    order.push(n)
+  }
+  for (const n of allTargets) visit(n)
+  return order
+}
+
 /**
  * 根据 git diff 计算受影响的包（含依赖它们的包），按构建顺序返回
  * @param {string} baseRef - git 基准，如 HEAD 或 origin/main

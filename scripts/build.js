@@ -10,7 +10,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { execSync } from 'node:child_process'
-import { getBuildTargets, fuzzyMatchTarget, getAffectedPackages } from './utils.js'
+import { getBuildTargets, fuzzyMatchTarget, getAffectedPackages, getBuildOrder } from './utils.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -30,11 +30,13 @@ if (values.affected) {
   console.log(`受影响的包 (相对 ${baseRef}):`, targets.join(', '))
 } else {
   const allTargets = getBuildTargets()
-  targets = fuzzyMatchTarget(positionals, allTargets)
-  if (!targets.length) {
+  const matched = fuzzyMatchTarget(positionals, allTargets)
+  if (!matched.length) {
     console.error('没有匹配到要构建的包')
     process.exit(1)
   }
+  const order = getBuildOrder()
+  targets = order.filter((n) => matched.includes(n))
   console.log('构建:', targets.join(', '))
 }
 
