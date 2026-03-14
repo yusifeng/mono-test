@@ -47,6 +47,16 @@ function ask(question) {
   })
 }
 
+// 简单 semver 递增：1.0.0 -> patch 1.0.1, minor 1.1.0, major 2.0.0
+function incVersion(current, type) {
+  const parts = current.split('.').map(Number)
+  if (parts.length < 3) return null
+  if (type === 'patch') return `${parts[0]}.${parts[1]}.${parts[2] + 1}`
+  if (type === 'minor') return `${parts[0]}.${parts[1] + 1}.0`
+  if (type === 'major') return `${parts[0] + 1}.0.0`
+  return null
+}
+
 const semverRe = /^\d+\.\d+\.\d+(-[\w.]+)?$/
 
 async function main() {
@@ -56,8 +66,20 @@ async function main() {
 
   if (!targetVersion) {
     const current = getCurrentVersion()
-    console.log(`当前版本: ${current}`)
-    targetVersion = await ask(`新版本 (例 1.0.1): `)
+    const patch = incVersion(current, 'patch')
+    const minor = incVersion(current, 'minor')
+    const major = incVersion(current, 'major')
+    console.log(`当前版本: ${current}\n`)
+    console.log('  1) patch  ' + (patch ? `(${patch})` : ''))
+    console.log('  2) minor  ' + (minor ? `(${minor})` : ''))
+    console.log('  3) major  ' + (major ? `(${major})` : ''))
+    console.log('  4) custom (手动输入)\n')
+    const choice = await ask('选择 (1/2/3/4): ')
+    if (choice === '1' && patch) targetVersion = patch
+    else if (choice === '2' && minor) targetVersion = minor
+    else if (choice === '3' && major) targetVersion = major
+    else if (choice === '4') targetVersion = await ask('新版本 (例 1.0.1): ')
+    else targetVersion = choice
   }
 
   if (!semverRe.test(targetVersion)) {
@@ -70,6 +92,9 @@ async function main() {
 
   console.log('\n更新 lockfile...')
   run('pnpm install')
+
+  console.log('\n构建所有包...')
+  run('pnpm run build')
 
   if (!skipGit) {
     console.log('\n提交并打 tag...')
